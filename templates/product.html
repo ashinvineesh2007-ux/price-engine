@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% block title %}AI Smart Store — Personalised Prices, Real Brands{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-label"><span class="dot"></span> AI-Powered Personalised Pricing — Live</div>
+  <h1>Your Price.<br><span class="gradient-text">Powered by AI.</span></h1>
+  <p>We analyse your browsing behaviour, loyalty score, and discount sensitivity to craft a unique deal — just for you,
+    every visit.</p>
+  <div class="hero-actions">
+    <a href="#products" class="btn-primary">🛍️ Shop Now</a>
+    <a href="/profile" class="btn-secondary">👤 View My AI Profile</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-value amber" id="deal-timer">05:00</div>
+      <div class="stat-label">Next Price Refresh</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-value green">{{ products|length }}</div>
+      <div class="stat-label">Products Available</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-value purple">{{ prob }}%</div>
+      <div class="stat-label">Your Deal Probability</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-value">{{ user.visits }}</div>
+      <div class="stat-label">Visits Tracked</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-value amber">{{ user.loyalty_score }}</div>
+      <div class="stat-label">Loyalty Score</div>
+    </div>
+  </div>
+</section>
+
+<!-- USER STRIP -->
+<div class="user-strip">
+  <div class="user-strip-inner">
+    <div class="user-strip-item">
+      <span class="us-icon">👤</span>
+      <span class="us-label">User</span>&nbsp;
+      <span class="us-val">{{ user.name }}</span>
+    </div>
+    <div class="user-strip-divider"></div>
+    <div class="user-strip-item">
+      <span class="us-icon">📍</span>
+      <span class="us-label">City</span>&nbsp;
+      <span class="us-val">{{ user.city }}</span>
+    </div>
+    <div class="user-strip-divider"></div>
+    <div class="user-strip-item">
+      <span class="us-icon">🎂</span>
+      <span class="us-label">Age</span>&nbsp;
+      <span class="us-val">{{ user.age_group }}</span>
+    </div>
+    <div class="user-strip-divider"></div>
+    <div class="user-strip-item">
+      <span class="us-icon">📱</span>
+      <span class="us-label">Device</span>&nbsp;
+      <span class="us-val">{{ user.device }}</span>
+    </div>
+    <div class="user-strip-divider"></div>
+    <div class="user-strip-item">
+      <span class="us-icon">❤️</span>
+      <span class="us-label">Fav Category</span>&nbsp;
+      <span class="us-val">{{ user.category_pref }}</span>
+    </div>
+    <div class="user-strip-divider"></div>
+    <div class="user-strip-item">
+      <span class="us-icon">🔑</span>
+      <span class="us-label">Session</span>&nbsp;
+      <span class="us-val">#{{ session_id }}</span>
+    </div>
+    <a href="/profile" class="user-strip-cta">View Full Profile →</a>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar" id="filter-bar">
+  <span class="filter-label">Filter</span>
+  <div class="category-pills">
+    <button class="pill active" data-category="All">🛍️ All Products</button>
+    <button class="pill" data-category="Footwear">👟 Footwear</button>
+    <button class="pill" data-category="Clothing">👕 Clothing</button>
+    <button class="pill" data-category="Skincare">✨ Skincare</button>
+    <button class="pill" data-category="Accessories">⌚ Accessories</button>
+  </div>
+  <select class="sort-select" id="sort-select">
+    <option value="default">Sort: Default</option>
+    <option value="price-asc">Price: Low to High</option>
+    <option value="price-desc">Price: High to Low</option>
+    <option value="rating">Top Rated</option>
+    <option value="discount">Biggest Discount</option>
+    <option value="prob">Highest Deal Prob.</option>
+  </select>
+</div>
+
+<!-- BRAND FILTER -->
+<div class="brand-filter-bar">
+  <span class="filter-label" style="font-size:0.68rem">Brand</span>
+  <div class="brand-chips">
+    <button class="brand-chip active" data-brand="All">All</button>
+    {% for brand in brands %}
+    <button class="brand-chip" data-brand="{{ brand }}">{{ brand }}</button>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- AI INSIGHTS PANEL -->
+<div class="ai-panel" id="ai-panel">
+  <div class="ai-panel-header" onclick="this.closest('.ai-panel').classList.toggle('open')">
+    <div class="ai-panel-title">
+      <div class="icon">🤖</div>
+      <div>
+        <div>Your AI Pricing Intelligence</div>
+        <div style="font-size:0.75rem;color:var(--text-muted);font-weight:400">Personalised for {{ user.name }} ·
+          Session #{{ session_id }}</div>
+      </div>
+    </div>
+    <span class="panel-toggle">▼</span>
+  </div>
+  <div class="ai-panel-body">
+    <div class="ai-stats-grid">
+      <div class="ai-stat-card">
+        <div class="label">User Type</div>
+        <div class="value purple" style="font-size:1rem">{{ user.user_type }}</div>
+        <div class="sub">AI-assigned persona</div>
+      </div>
+      <div class="ai-stat-card">
+        <div class="label">Discount Sensitivity</div>
+        <div class="value amber">{{ (user.discount_sensitivity * 100)|int }}%</div>
+        <div class="sub">How price-driven you are</div>
+      </div>
+      <div class="ai-stat-card">
+        <div class="label">Page Visits</div>
+        <div class="value green">{{ user.visits }}</div>
+        <div class="sub">Sessions tracked</div>
+      </div>
+      <div class="ai-stat-card">
+        <div class="label">Cart Value Signal</div>
+        <div class="value">₹{{ "{:,}".format(user.cart_val) }}</div>
+        <div class="sub">Current session signal</div>
+      </div>
+      <div class="ai-stat-card">
+        <div class="label">Loyalty Score</div>
+        <div class="value amber">{{ user.loyalty_score }}/100</div>
+        <div class="sub">{% if user.loyalty_score >= 70 %}Gold Member{% elif user.loyalty_score >= 40 %}Silver Member{%
+          else %}Bronze Member{% endif %}</div>
+      </div>
+      <div class="ai-stat-card">
+        <div class="label">Time on Page</div>
+        <div class="value">{{ user.time_on_page }}s</div>
+        <div class="sub">Engagement signal</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCTS GRID -->
+<section class="products-section" id="products">
+  <div class="section-header">
+    <h2 class="section-title">✨ Featured Products</h2>
+    <span class="results-count" id="results-count">{{ products|length }} products</span>
+  </div>
+  <div class="products-grid">
+    {% for p in products %}
+    <div class="product-card" data-product-id="{{ p.id }}" data-category="{{ p.category }}" data-brand="{{ p.brand }}"
+      data-name="{{ p.name }}" data-aiprice="{{ p.ai_price }}" data-rating="{{ p.rating }}"
+      data-discount="{{ p.discount }}" data-prob="{{ p.prob }}" onclick="window.location='/product/{{ p.id }}'">
+
+      <div class="card-image-wrap">
+        {% if p.badge %}
+        <span
+          class="card-badge {% if p.badge in ['Best Seller','Iconic','Viral','Legend'] %}green{% elif p.badge in ['Limited','Wedding','Premium'] %}amber{% elif p.badge == 'Cult Pick' %}blue{% endif %}">
+          {{ p.badge }}
+        </span>
+        {% endif %}
+        {% if p.discount > 0 %}
+        <span class="card-discount-ribbon">-{{ p.discount }}%</span>
+        {% endif %}
+        <img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22400%22 viewBox=%220 0 400 400%22%3E%3Crect fill=%22%23f5f0eb%22 width=%22400%22 height=%22400%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%239B8B7A%22 font-family=%22Inter,sans-serif%22 font-size=%2218%22%3EImage unavailable%3C/text%3E%3C/svg%3E';">
+        <button class="wishlist-btn"
+          onclick="event.stopPropagation(); toggleWishlist({{ p.id }}, '{{ p.name }}', this)">♡</button>
+      </div>
+
+      <div class="card-body">
+        <div class="card-meta-row">
+          <span class="card-brand">{{ p.brand }}</span>
+          <span class="card-category">{{ p.category }}</span>
+        </div>
+        <div class="card-name">{{ p.name }}</div>
+        <div class="card-rating">
+          <span class="stars">{% for i in range(p.rating|int) %}★{% endfor %}{% if p.rating % 1 >= 0.5 %}½{% endif
+            %}</span>
+          <span class="rating-val">{{ p.rating }}</span>
+          <span class="rating-count">({{ "{:,}".format(p.reviews) }})</span>
+        </div>
+        <div class="card-deal-bar" title="Deal match {{ p.prob }}%">
+          <div class="deal-bar-fill" style="width:{{ p.prob }}%"></div>
+        </div>
+        <div class="card-pricing">
+          <div class="price-info">
+            {% if p.discount > 0 %}
+            <span class="original-price">₹{{ "{:,}".format(p.original_price) }}</span>
+            {% endif %}
+            <div class="ai-price-row">
+              <span class="ai-price">₹{{ "{:,}".format(p.ai_price) }}</span>
+              <span class="ai-badge"><span class="pulse"></span> AI Price</span>
+            </div>
+            {% if p.savings > 0 %}
+            <span class="savings-label">You save ₹{{ "{:,}".format(p.savings) }}</span>
+            {% endif %}
+          </div>
+          <button class="add-to-cart-btn"
+            onclick="event.stopPropagation(); addToCart({{ p.id }}, '{{ p.name|replace("'","") }}' , {{ p.ai_price
+            }}, '{{ p.image }}' , {{ p.original_price }})" title="Add to cart">🛒</button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Wire brand chips
+  document.querySelectorAll('.brand-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.brand-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeBrand = chip.dataset.brand || 'All';
+      filterProducts();
+    });
+  });
+</script>
+{% endblock %}

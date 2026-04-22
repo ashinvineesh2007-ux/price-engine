@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — AI Smart Store{% endblock %}
+
+{% block content %}
+<div class="detail-wrap">
+  <!-- BREADCRUMB -->
+  <nav class="breadcrumb">
+    <a href="/">Home</a><span class="sep">›</span>
+    <a href="/?cat={{ product.category }}">{{ product.category }}</a><span class="sep">›</span>
+    <span class="current">{{ product.name }}</span>
+  </nav>
+
+  <div class="detail-grid">
+    <!-- IMAGE -->
+    <div class="detail-image">
+      {% if product.discount > 0 %}
+      <div class="detail-discount-badge">-{{ product.discount }}% OFF</div>
+      {% endif %}
+      <img src="{{ product.image }}" alt="{{ product.name }}" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22400%22 viewBox=%220 0 400 400%22%3E%3Crect fill=%22%23f5f0eb%22 width=%22400%22 height=%22400%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%239B8B7A%22 font-family=%22Inter,sans-serif%22 font-size=%2218%22%3EImage unavailable%3C/text%3E%3C/svg%3E';">
+    </div>
+
+    <!-- INFO -->
+    <div class="detail-info">
+      <div class="detail-brand">{{ product.brand }}</div>
+      <h1 class="detail-name">{{ product.name }}</h1>
+      <div class="detail-rating">
+        <span class="stars">{% for i in range(product.rating|int) %}★{% endfor %}{% if product.rating%1>=0.5 %}½{% endif
+          %}</span>
+        <span class="rating-val">{{ product.rating }}</span>
+        <span class="rating-count">({{ "{:,}".format(product.reviews) }} reviews)</span>
+      </div>
+      <p class="detail-description">{{ product.description }}</p>
+
+      {% if product.colors %}
+      <div class="selector-group">
+        <div class="selector-label">Colour: <strong id="selected-color">{{ product.colors[0] }}</strong></div>
+        <div class="color-options">
+          {% for c in product.colors %}
+          <button class="color-chip {% if loop.first %}active{% endif %}"
+            onclick="document.getElementById('selected-color').textContent=this.textContent; document.querySelectorAll('.color-chip').forEach(x=>x.classList.remove('active')); this.classList.add('active')">
+            {{ c }}
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if product.sizes %}
+      <div class="selector-group">
+        <div class="selector-label">Size: <strong id="selected-size">{{ product.sizes[0] }}</strong></div>
+        <div class="size-options">
+          {% for s in product.sizes %}
+          <button class="size-chip {% if loop.first %}active{% endif %}"
+            onclick="document.getElementById('selected-size').textContent=this.textContent; document.querySelectorAll('.size-chip').forEach(x=>x.classList.remove('active')); this.classList.add('active')">
+            {{ s }}
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- AI PRICING BOX -->
+      <div class="ai-pricing-box">
+        <div class="ai-label">🤖 Your AI Smart Price</div>
+        <div class="detail-price-row">
+          <span class="detail-ai-price">₹{{ "{:,}".format(product.ai_price) }}</span>
+          {% if product.discount > 0 %}
+          <span class="detail-original">₹{{ "{:,}".format(product.original_price) }}</span>
+          <span class="detail-discount">-{{ product.discount }}%</span>
+          {% endif %}
+        </div>
+        {% if product.savings > 0 %}
+        <div class="detail-savings-tag">🎉 You save ₹{{ "{:,}".format(product.savings) }} with AI pricing!</div>
+        {% endif %}
+
+        <div class="prob-bar">
+          <div class="prob-label"><span>Deal Match Score</span><span>{{ product.prob }}%</span></div>
+          <div class="prob-track">
+            <div class="prob-fill" id="prob-fill-anim" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="ai-factor-grid">
+          <div class="ai-factor-item">
+            <span class="ai-factor-icon">👀</span>
+            <span class="ai-factor-label">Visits</span>
+            <span class="ai-factor-val">{{ user.visits }}</span>
+          </div>
+          <div class="ai-factor-item">
+            <span class="ai-factor-icon">⭐</span>
+            <span class="ai-factor-label">Loyalty</span>
+            <span class="ai-factor-val">{{ user.loyalty_score }}/100</span>
+          </div>
+          <div class="ai-factor-item">
+            <span class="ai-factor-icon">🎯</span>
+            <span class="ai-factor-label">Sensitivity</span>
+            <span class="ai-factor-val">{{ (user.discount_sensitivity*100)|int }}%</span>
+          </div>
+          <div class="ai-factor-item">
+            <span class="ai-factor-icon">📱</span>
+            <span class="ai-factor-label">Device</span>
+            <span class="ai-factor-val">{{ user.device }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="detail-actions">
+        <button class="btn-primary" onclick="addToCart({{ product.id }},'{{ product.name|replace("'","") }}' ,{{
+          product.ai_price }},'{{ product.image }}',{{ product.original_price }})">
+          🛒 Add to Cart
+        </button>
+        <button class="btn-secondary" onclick="toggleWishlist({{ product.id }},'{{ product.name|replace("'","") }}'
+          ,this)">♡ Wishlist</button>
+      </div>
+
+      <!-- SESSION META -->
+      <div class="session-meta-box">
+        <div class="session-meta-title">🔍 AI Session Data for this Discount</div>
+        <div class="session-meta-grid">
+          <div>
+            <div class="sm-label">User Name</div>
+            <div class="sm-val">{{ user.name }}</div>
+          </div>
+          <div>
+            <div class="sm-label">User Type</div>
+            <div class="sm-val">{{ user.user_type }}</div>
+          </div>
+          <div>
+            <div class="sm-label">City</div>
+            <div class="sm-val">{{ user.city }}</div>
+          </div>
+          <div>
+            <div class="sm-label">Age Group</div>
+            <div class="sm-val">{{ user.age_group }}</div>
+          </div>
+          <div>
+            <div class="sm-label">Cart Signal</div>
+            <div class="sm-val">₹{{ "{:,}".format(user.cart_val) }}</div>
+          </div>
+          <div>
+            <div class="sm-label">Category Match</div>
+            <div class="sm-val {% if user.category_pref == product.category %}sm-green{% endif %}">
+              {% if user.category_pref == product.category %}✅ Yes{% else %}No{% endif %}</div>
+          </div>
+        </div>
+        <a href="/profile" class="profile-link-btn">View My Full AI Profile →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RELATED PRODUCTS -->
+{% if related %}
+<section class="related-section">
+  <h2 class="section-title">More in {{ product.category }}</h2>
+  <div class="related-grid">
+    {% for r in related %}
+    <div class="product-card animate-in" data-product-id="{{ r.id }}" onclick="window.location='/product/{{ r.id }}'">
+      <div class="card-image-wrap">
+        {% if r.badge %}<span class="card-badge">{{ r.badge }}</span>{% endif %}
+        {% if r.discount > 0 %}<span class="card-discount-ribbon">-{{ r.discount }}%</span>{% endif %}
+        <img src="{{ r.image }}" alt="{{ r.name }}" loading="lazy" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22400%22 viewBox=%220 0 400 400%22%3E%3Crect fill=%22%23f5f0eb%22 width=%22400%22 height=%22400%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%239B8B7A%22 font-family=%22Inter,sans-serif%22 font-size=%2218%22%3EImage unavailable%3C/text%3E%3C/svg%3E';">
+        <button class="wishlist-btn"
+          onclick="event.stopPropagation(); toggleWishlist({{ r.id }},'{{ r.name|replace("'","") }}' ,this)">♡</button>
+      </div>
+      <div class="card-body">
+        <div class="card-meta-row"><span class="card-brand">{{ r.brand }}</span><span class="card-category">{{
+            r.category }}</span></div>
+        <div class="card-name">{{ r.name }}</div>
+        <div class="card-pricing">
+          <div class="price-info">
+            {% if r.discount > 0 %}<span class="original-price">₹{{ "{:,}".format(r.original_price) }}</span>{% endif %}
+            <div class="ai-price-row"><span class="ai-price">₹{{ "{:,}".format(r.ai_price) }}</span><span
+                class="ai-badge"><span class="pulse"></span>AI</span></div>
+            {% if r.savings > 0 %}<span class="savings-label">Save ₹{{ "{:,}".format(r.savings) }}</span>{% endif %}
+          </div>
+          <button class="add-to-cart-btn"
+            onclick="event.stopPropagation(); addToCart({{ r.id }},'{{ r.name|replace("'","") }}' ,{{ r.ai_price }},'{{
+            r.image }}',{{ r.original_price }})">🛒</button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    applyWishlist();
+    document.querySelectorAll('.product-card').forEach(c => c.classList.add('animate-in'));
+    const fill = document.getElementById('prob-fill-anim');
+    if (fill) setTimeout(() => fill.style.width = '{{ product.prob }}%', 300);
+  });
+</script>
+{% endblock %}

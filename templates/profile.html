@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+{% block title %}My AI Profile — AI Smart Store{% endblock %}
+
+{% block content %}
+<div class="profile-wrap">
+
+  <!-- PROFILE HERO -->
+  <div class="profile-hero">
+    <div class="profile-avatar">
+      <div class="avatar-ring"></div>
+      <div class="avatar-icon">{{ user.name[0] }}</div>
+    </div>
+    <div class="profile-hero-info">
+      <div class="profile-title">{{ user.name }}</div>
+      <div class="profile-session">Session #{{ session_id }} · {{ user.city }} · {{ user.age_group }}</div>
+      <div class="profile-tags">
+        <span class="profile-tag">{{ user.user_type }}</span>
+        <span class="profile-tag">{{ user.device }}</span>
+        <span class="profile-tag">❤️ {{ user.category_pref }}</span>
+        <span class="profile-tag">{{ user.gender == 'M' and '♂ Male' or '♀ Female' }}</span>
+      </div>
+    </div>
+    <div style="margin-left:auto;flex-shrink:0">
+      <a href="/new-session?next=/profile" class="btn-primary">🔄 Simulate New Session</a>
+    </div>
+  </div>
+
+  <!-- STATS ROW -->
+  <div class="profile-stats-row">
+    <div class="profile-stat-card green">
+      <div class="psc-value">{{ avg_discount }}%</div>
+      <div class="psc-label">Your AI Discount</div>
+      <div class="psc-sub">Personalised for you today</div>
+    </div>
+    <div class="profile-stat-card amber">
+      <div class="psc-value">{{ market_discount }}%</div>
+      <div class="psc-label">Market Average</div>
+      <div class="psc-sub">What a new visitor gets</div>
+    </div>
+    <div class="profile-stat-card purple">
+      <div class="psc-value">{{ avg_prob }}%</div>
+      <div class="psc-label">Deal Probability</div>
+      <div class="psc-sub">Avg purchase match</div>
+    </div>
+    <div class="profile-stat-card blue">
+      <div class="psc-value">{{ user.loyalty_score }}</div>
+      <div class="psc-label">Loyalty Score</div>
+      <div class="psc-sub">Out of 100 points</div>
+    </div>
+  </div>
+
+  <!-- AI vs MARKET CALLOUT -->
+  {% set extra_discount = ((avg_discount - market_discount)|round(1)) %}
+
+  {% if extra_discount > 0 %}
+  <div
+    style="max-width:680px;margin:0 auto 24px;background:linear-gradient(135deg,#1a3a1a,#2a5a2a);border-radius:16px;padding:18px 24px;display:flex;align-items:center;gap:16px;">
+    <span style="font-size:2rem;">🤖</span>
+    <div>
+      <div style="color:#7eff7e;font-weight:700;font-size:1rem;">AI gives you {{ extra_discount }}% more discount than a
+        new visitor!</div>
+      <div style="color:#aed6ae;font-size:0.85rem;margin-top:4px;">Your loyalty score of {{ user.loyalty_score }} and {{
+        user.visits }} visits earned you a personalised deal.</div>
+    </div>
+  </div>
+  {% else %}
+  <div
+    style="max-width:680px;margin:0 auto 24px;background:linear-gradient(135deg,#2a2a2a,#3a3a3a);border-radius:16px;padding:18px 24px;display:flex;align-items:center;gap:16px;">
+    <span style="font-size:2rem;">👋</span>
+    <div>
+      <div style="color:#fff;font-weight:700;font-size:1rem;">Welcome! You're getting the standard visitor deal.</div>
+      <div style="color:#a4a4a4;font-size:0.85rem;margin-top:4px;">Keep shopping to level up your loyalty score and
+        unlock deeper AI discounts!</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- MAIN GRID: Behaviour + Loyalty -->
+  <div class="profile-main-grid">
+    <!-- BEHAVIOUR SIGNALS -->
+    <div class="profile-card">
+      <div class="profile-card-title">📊 Behaviour Signals</div>
+      <div class="profile-card-sub">These data points power your personalised AI price.</div>
+      <div class="signal-list">
+        <div class="signal-item">
+          <div class="si-left"><span class="si-icon">👀</span>
+            <div>
+              <div class="si-name">Page Visits</div>
+              <div class="si-desc">{% if user.visits > 3 %}Returning user — loyalty boost applied{% else %}New user —
+                lower initial discount{% endif %}</div>
+            </div>
+          </div>
+          <span class="si-value purple">{{ user.visits }}</span>
+        </div>
+        <div class="signal-item">
+          <div class="si-left"><span class="si-icon">🛒</span>
+            <div>
+              <div class="si-name">Cart Value Signal</div>
+              <div class="si-desc">Higher cart value signals stronger buying intent</div>
+            </div>
+          </div>
+          <span class="si-value purple">₹{{ "{:,}".format(user.cart_val) }}</span>
+        </div>
+        <div class="signal-item">
+          <div class="si-left"><span class="si-icon">⏱️</span>
+            <div>
+              <div class="si-name">Time on Page</div>
+              <div class="si-desc">{% if user.time_on_page > 120 %}High engagement — deal seeker detected{% else
+                %}Casual browse{% endif %}</div>
+            </div>
+          </div>
+          <span class="si-value green">{{ user.time_on_page }}s</span>
+        </div>
+        <div class="signal-item">
+          <div class="si-left"><span class="si-icon">⭐</span>
+            <div>
+              <div class="si-name">Loyalty Score</div>
+              <div class="si-desc">{% if user.loyalty_score >= 70 %}Gold tier — maximum benefits{% elif
+                user.loyalty_score >= 40 %}Silver tier — good rewards{% else %}Bronze tier — keep shopping to level up{%
+                endif %}</div>
+            </div>
+          </div>
+          <span class="si-value amber">{{ user.loyalty_score }}/100</span>
+        </div>
+        <div class="signal-item">
+          <div class="si-left"><span class="si-icon">🎯</span>
+            <div>
+              <div class="si-name">Discount Sensitivity</div>
+              <div class="si-desc">{% if user.discount_sensitivity > 0.7 %}Very price sensitive — AI gives deeper
+                discounts{% else %}Moderate sensitivity{% endif %}</div>
+            </div>
+          </div>
+          <span class="si-value amber">{{ (user.discount_sensitivity*100)|int }}%</span>
+        </div>
+        <div class="signal-item">
+          <div class="si-left"><span class="si-icon">📱</span>
+            <div>
+              <div class="si-name">Device</div>
+              <div class="si-desc">{{ user.device }} user — {% if user.device == 'Mobile' %}on-the-go shopper{% elif
+                user.device == 'Tablet' %}relaxed browser{% else %}serious researcher{% endif %}</div>
+            </div>
+          </div>
+          <span class="si-value purple">{{ user.device }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-right-stack">
+      <!-- LOYALTY METER -->
+      <div class="profile-card">
+        <div class="profile-card-title">⭐ Loyalty Meter</div>
+        <div class="profile-card-sub">Your tier determines your baseline discount.</div>
+        <div class="loyalty-meter-wrap">
+          <div class="loyalty-circle">
+            <svg class="loyalty-svg" viewBox="0 0 120 120">
+              <circle class="loyalty-track" cx="60" cy="60" r="50" />
+              <circle class="loyalty-fill" cx="60" cy="60" r="50" id="loyalty-arc"
+                style="stroke-dashoffset:{{ 314 - (user.loyalty_score/100)*314 }}" />
+            </svg>
+            <div class="loyalty-inner">
+              <span class="loyalty-score">{{ user.loyalty_score }}</span>
+              <span class="loyalty-unit">/ 100</span>
+            </div>
+          </div>
+          <div class="loyalty-label-col">
+            {% if user.loyalty_score >= 70 %}
+            <div class="loyalty-tier gold">🥇 Gold Member</div>
+            <div class="loyalty-desc">Elite status! Enjoy maximum AI discounts and priority deals across all categories.
+            </div>
+            {% elif user.loyalty_score >= 40 %}
+            <div class="loyalty-tier silver">🥈 Silver Member</div>
+            <div class="loyalty-desc">Good loyalty! You're getting solid AI discounts. Keep shopping to reach Gold.
+            </div>
+            <div class="loyalty-next">{{ 70 - user.loyalty_score }} points to Gold</div>
+            {% else %}
+            <div class="loyalty-tier bronze">🥉 Bronze Member</div>
+            <div class="loyalty-desc">Keep shopping to unlock Silver and Gold tier benefits!</div>
+            <div class="loyalty-next">{{ 40 - user.loyalty_score }} points to Silver</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- CATEGORY PREFERENCE -->
+      <div class="profile-card">
+        <div class="profile-card-title">🏷️ Category Preference</div>
+        <div class="profile-card-sub">AI gives 15% extra boost to your favourite category.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem">
+          {% for cat, icon in [('Footwear','👟'),('Clothing','👕'),('Skincare','✨'),('Accessories','⌚')] %}
+          <div
+            style="display:flex;align-items:center;gap:0.5rem;background:{% if user.category_pref == cat %}rgba(196,149,106,0.12){% else %}var(--bg-secondary){% endif %};border:1.5px solid {% if user.category_pref == cat %}rgba(196,149,106,0.4){% else %}var(--border){% endif %};border-radius:12px;padding:0.75rem">
+            <span style="font-size:1.1rem">{{ icon }}</span>
+            <span
+              style="flex:1;font-size:0.82rem;font-weight:{% if user.category_pref == cat %}700{% else %}500{% endif %}">{{
+              cat }}</span>
+            {% if user.category_pref == cat %}<span style="font-size:0.65rem;color:var(--red);font-weight:700">FAV
+              ❤️</span>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP 10 DEALS TABLE -->
+  <div class="profile-card" style="margin-bottom:2rem">
+    <div class="profile-card-title">🔥 Your Top 10 AI Deals Right Now</div>
+    <div class="profile-card-sub">Ranked by your personalised AI discount level.</div>
+    <div class="deals-table-wrap">
+      <table class="deals-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Product</th>
+            <th>Brand</th>
+            <th>Category</th>
+            <th>Original</th>
+            <th>AI Price</th>
+            <th>Discount</th>
+            <th>Match</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in (products|sort(attribute='discount',reverse=true))[:10] %}
+          <tr class="deals-row">
+            <td class="deals-rank">{{ loop.index }}</td>
+            <td class="deals-name"><a href="/product/{{ p.id }}">{{ p.name[:30] }}{% if p.name|length > 30 %}…{% endif
+                %}</a></td>
+            <td class="deals-brand">{{ p.brand }}</td>
+            <td class="deals-cat">{{ p.category }}</td>
+            <td class="deals-original">₹{{ "{:,}".format(p.original_price) }}</td>
+            <td class="deals-price">₹{{ "{:,}".format(p.ai_price) }}</td>
+            <td>
+              <span
+                class="discount-pill {% if p.discount >= 20 %}high{% elif p.discount >= 10 %}mid{% else %}low{% endif %}">
+                -{{ p.discount }}%
+              </span>
+            </td>
+            <td class="deals-prob">
+              <div class="mini-bar">
+                <div class="mini-fill" style="width:{{ p.prob }}%"></div>
+              </div>
+              {{ p.prob }}%
+            </td>
+            <td><button class="deals-add-btn" onclick="addToCart({{ p.id }},'{{ p.name|replace("'","") }}' ,{{
+                p.ai_price }},'{{ p.image }}',{{ p.original_price }})">🛒</button></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="how-it-works">
+    <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:0.25rem">🤖 How Your Personalised Price is Calculated</h2>
+    <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1.5rem">Our ML engine runs 4 steps every session
+    </p>
+    <div class="hiw-steps">
+      <div class="hiw-step">
+        <div class="hiw-number">01</div>
+        <span class="hiw-icon">📡</span>
+        <h3>Signal Collection</h3>
+        <p>We collect anonymous session signals: visits, time on page, cart value, device type.</p>
+      </div>
+      <div class="hiw-arrow">→</div>
+      <div class="hiw-step">
+        <div class="hiw-number">02</div>
+        <span class="hiw-icon">🧠</span>
+        <h3>ML Prediction</h3>
+        <p>A trained Logistic Regression model predicts your purchase probability at each price point.</p>
+      </div>
+      <div class="hiw-arrow">→</div>
+      <div class="hiw-step">
+        <div class="hiw-number">03</div>
+        <span class="hiw-icon">⚡</span>
+        <h3>Price Optimisation</h3>
+        <p>The engine picks the price that maximises expected profit × your probability of buying.</p>
+      </div>
+      <div class="hiw-arrow">→</div>
+      <div class="hiw-step">
+        <div class="hiw-number">04</div>
+        <span class="hiw-icon">💎</span>
+        <h3>Your Unique Deal</h3>
+        <p>Loyalty bonus and discount sensitivity fine-tune the final price — unique to every visitor.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
